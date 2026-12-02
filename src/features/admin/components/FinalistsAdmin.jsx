@@ -46,6 +46,8 @@ export default function FinalistsAdmin({ players, onChanged, setError, setMessag
   const [targetPosition, setTargetPosition] = useState(null)
 
   const qualifiedPlayers = useMemo(() => players.filter(p => p.is_qualified).sort((a, b) => (a.qualification_seed || 99) - (b.qualification_seed || 99)), [players])
+  // Tous les membres approuvés sont proposables dans les matchs (★ = qualifié)
+  const matchPlayerOptions = useMemo(() => [...players].sort((a, b) => (b.is_qualified ? 1 : 0) - (a.is_qualified ? 1 : 0) || a.pseudo.localeCompare(b.pseudo)), [players])
   const availablePlayers = useMemo(() => players.filter(p => !p.is_qualified && (!search || p.pseudo.toLowerCase().includes(search.toLowerCase()))), [players, search])
 
   const load = async () => {
@@ -338,8 +340,8 @@ export default function FinalistsAdmin({ players, onChanged, setError, setMessag
           <div className="flex items-center justify-between gap-3 mb-4"><div><h4 className="font-bold">{editingId ? `Modifier ${PHASES.find(p => p.key === phaseFilter)?.short || ''} — case ${targetPosition || ''}` : `Programmer → ${PHASES.find(p => p.key === (phaseFilter === 'all' ? 'trente_deuxieme' : phaseFilter))?.short || '16èmes'} ${targetPosition || ''}`}</h4><p className="text-xs text-muted">Après enregistrement, le match apparaît dans la case correspondante du tableau. C’est depuis cette case que tu le modifies et valides son score.</p></div>{editingId && <button onClick={() => { setEditingId(null); setEditingSnapshot(null); setForm(EMPTY_FORM); setTargetPosition(null) }} className="rank-action"><X size={14} /></button>}</div>
           <form onSubmit={saveMatch} className="grid sm:grid-cols-2 lg:grid-cols-6 gap-3">
             <select value={phaseFilter === 'all' ? 'trente_deuxieme' : phaseFilter} onChange={e => { const phase = e.target.value; setPhaseFilter(phase); const meta = PHASES.find(p => p.key === phase); const used = new Set(matches.filter(m => m.phase === phase && m.id !== editingId).map(m => Number(m.bracket_position || 0))); setTargetPosition(Array.from({ length: meta.count }, (_, i) => i + 1).find(pos => !used.has(pos)) || 1) }} className="field">{PHASES.map(p => <option key={p.key} value={p.key}>{p.short}</option>)}</select>
-            <select value={form.player1_id} onChange={e => setForm(f => ({ ...f, player1_id: e.target.value }))} className="field"><option value="">Joueur 1</option>{players.filter(p => p.is_qualified || p.id === form.player1_id).map(p => <option key={p.id} value={p.id}>{p.pseudo}</option>)}</select>
-            <select value={form.player2_id} onChange={e => setForm(f => ({ ...f, player2_id: e.target.value }))} className="field"><option value="">Joueur 2</option>{players.filter(p => p.is_qualified || p.id === form.player2_id).map(p => <option key={p.id} value={p.id}>{p.pseudo}</option>)}</select>
+            <select value={form.player1_id} onChange={e => setForm(f => ({ ...f, player1_id: e.target.value }))} className="field"><option value="">Joueur 1</option>{matchPlayerOptions.map(p => <option key={p.id} value={p.id}>{p.pseudo}{p.is_qualified ? ' ★' : ''}</option>)}</select>
+            <select value={form.player2_id} onChange={e => setForm(f => ({ ...f, player2_id: e.target.value }))} className="field"><option value="">Joueur 2</option>{matchPlayerOptions.map(p => <option key={p.id} value={p.id}>{p.pseudo}{p.is_qualified ? ' ★' : ''}</option>)}</select>
             <input type="datetime-local" value={form.scheduled_at} onChange={e => setForm(f => ({ ...f, scheduled_at: e.target.value }))} className="field" />
             <select value={form.match_type} onChange={e => setForm(f => ({ ...f, match_type: e.target.value }))} className="field"><option value="onetap">One Tap · Aller</option><option value="spam">Spam · Retour</option></select>
             <button disabled={savingMatch} className="btn-primary"><Save size={15} />{savingMatch ? '…' : editingId ? 'Enregistrer' : 'Programmer'}</button>

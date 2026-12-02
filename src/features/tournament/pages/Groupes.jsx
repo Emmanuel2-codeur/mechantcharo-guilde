@@ -6,6 +6,7 @@ import { supabase } from '@/shared/lib/supabaseClient'
 export default function Groupes() {
   const [groups, setGroups] = useState([])
   const [playersByGroup, setPlayersByGroup] = useState({})
+  const [ungrouped, setUngrouped] = useState([])
   const [loading, setLoading] = useState(true)
 
   const load = async () => {
@@ -14,14 +15,14 @@ export default function Groupes() {
       supabase
         .from('profiles')
         .select('pseudo, group_id, total_points, total_damage')
-        .eq('status', 'approved')
-        .not('group_id', 'is', null),
+        .eq('status', 'approved'),
     ])
 
     setGroups(groupRows || [])
 
     const byGroup = {}
-    ;(playerRows || []).forEach((p) => {
+    setUngrouped((playerRows || []).filter((p) => !p.group_id).map((p) => p.pseudo).sort((a, b) => a.localeCompare(b)))
+    ;(playerRows || []).filter((p) => p.group_id).forEach((p) => {
       if (!byGroup[p.group_id]) byGroup[p.group_id] = []
       byGroup[p.group_id].push({ pseudo: p.pseudo, points: p.total_points, damage: p.total_damage })
     })
@@ -67,6 +68,16 @@ export default function Groupes() {
                   Les groupes n'ont pas encore été créés côté Supabase.
                 </p>
               )}
+            </div>
+          )}
+
+          {!loading && ungrouped.length > 0 && (
+            <div className="card p-5 mt-8">
+              <p className="font-semibold text-ink mb-1">Joueurs validés — poule à attribuer ({ungrouped.length})</p>
+              <p className="text-xs text-muted mb-3">Inscrits et approuvés, en attente d’affectation à un groupe.</p>
+              <div className="flex flex-wrap gap-2">
+                {ungrouped.map((n) => <span key={n} className="text-xs font-semibold px-3 py-1 rounded-full bg-surface-soft border border-line">{n}</span>)}
+              </div>
             </div>
           )}
         </div>

@@ -31,7 +31,7 @@ export default function PlayerCombobox({ players, groups, value, onChange, label
   const filtered = useMemo(() => {
     const base = players.filter((p) => p.id !== excludeId)
     const tokens = normalize(query).split(/\s+/).filter(Boolean)
-    if (tokens.length === 0) return base.slice(0, 40)
+    if (tokens.length === 0) return [...base].sort((a, b) => a.pseudo.localeCompare(b.pseudo))
 
     const scored = base
       .map((p) => {
@@ -47,7 +47,7 @@ export default function PlayerCombobox({ players, groups, value, onChange, label
       .filter(Boolean)
       .sort((a, b) => a.score - b.score || a.p.pseudo.localeCompare(b.p.pseudo))
 
-    return scored.map((s) => s.p).slice(0, 40)
+    return scored.map((s) => s.p)
   }, [players, query, excludeId])
 
   useEffect(() => {

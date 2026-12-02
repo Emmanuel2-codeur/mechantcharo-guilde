@@ -16,7 +16,9 @@ function PendingSection({ pending, groups, onChanged, setError, setMessage }) {
 
     if (error) setError(error.message)
     else {
-      setMessage('Joueur validé — il apparaît maintenant dans son groupe et le classement.')
+      setMessage(groupId
+        ? 'Joueur validé — il apparaît maintenant dans son groupe et le classement.'
+        : 'Joueur validé sans groupe — il est dans le classement et sélectionnable par l’admin ; il apparaîtra dans une poule dès que tu lui en attribueras une.')
       onChanged()
     }
   }
