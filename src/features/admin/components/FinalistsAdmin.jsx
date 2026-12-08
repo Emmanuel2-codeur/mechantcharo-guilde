@@ -136,7 +136,10 @@ export default function FinalistsAdmin({ players, onChanged, setError, setMessag
 
   const saveMatch = async (e) => {
     e.preventDefault()
-    if (!form.player1_id || !form.player2_id || form.player1_id === form.player2_id) { setError('Choisis deux joueurs différents.'); return }
+    const hasBoth = form.player1_id && form.player2_id
+    if (hasBoth && form.player1_id === form.player2_id) { setError('Choisis deux joueurs différents.'); return }
+    // Création : 2 joueurs requis. Modification d'une case à moitié remplie (adversaire encore inconnu) : au moins 1 joueur.
+    if (editingId ? !(form.player1_id || form.player2_id) : !hasBoth) { setError('Choisis deux joueurs différents.'); return }
     setSavingMatch(true); setError(''); setMessage('')
     const phase = phaseFilter === 'all' ? 'trente_deuxieme' : phaseFilter
     const phaseMeta = PHASES.find(p => p.key === phase) || PHASES[0]
@@ -154,8 +157,8 @@ export default function FinalistsAdmin({ players, onChanged, setError, setMessag
       ? (matches.find(m => m.id === editingId)?.bracket_position || firstFreePosition)
       : firstFreePosition
     const payload = {
-      player1_id: form.player1_id,
-      player2_id: form.player2_id,
+      player1_id: form.player1_id || null,
+      player2_id: form.player2_id || null,
       phase,
       leg: PHASES.some(p => p.key === phase) ? form.leg : null,
       match_type: form.match_type,
