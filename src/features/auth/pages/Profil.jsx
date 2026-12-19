@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { CheckCircle2, LoaderCircle, LogOut, ShieldCheck, UserRound } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { ArrowRight, CheckCircle2, House, LoaderCircle, LogOut, Menu, ShieldCheck, UserRound } from 'lucide-react'
+import { GUILD_LINKS } from '@/app/config'
+import { useAccess } from '@/features/auth/useAccess'
 import MemberProfileEditor from '@/features/auth/MemberProfileEditor'
 import GuildApplicationCard from '@/features/auth/GuildApplicationCard'
 import { peekNext, clearNext } from '@/features/auth/redirect'
@@ -8,6 +10,7 @@ import { signOut, supabase } from '@/shared/lib/supabaseClient'
 
 export default function Profil() {
   const navigate = useNavigate()
+  const { isMember } = useAccess()
   const [session, setSession] = useState(null)
   const [profile, setProfile] = useState(null)
   const [pseudo, setPseudo] = useState('')
@@ -131,6 +134,23 @@ export default function Profil() {
 
           {!loading && session && profile && (
             <div className="space-y-6">
+              {/* Où aller maintenant ? Les mêmes pages que le menu ☰, visibles tout de suite */}
+              <section className="card p-5 md:p-6" aria-label="Pages du site">
+                <p className="font-display text-xl text-ink">Bienvenue ! Où veux-tu aller ?</p>
+                <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-muted">
+                  Tu retrouves tout le site dans le menu <Menu size={15} className="shrink-0 text-ink" /> en haut à droite.
+                </p>
+                <Link to="/" className="btn-primary mt-4 w-full sm:w-auto"><House size={16} /> Aller à l’accueil</Link>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  {GUILD_LINKS.filter((l) => l.to !== '/' && (!l.members || isMember)).map((l) => (
+                    <Link key={l.to} to={l.to}
+                      className="flex min-w-0 items-center justify-between gap-2 rounded-xl border border-line bg-white px-3.5 py-3 text-sm font-semibold text-ink transition-colors hover:border-charo-orange hover:text-charo-orange">
+                      <span className="truncate">{l.label}</span><ArrowRight size={14} className="shrink-0" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
               {profile?.status === 'approved' ? <MemberProfileEditor /> : <GuildApplicationCard />}
               <form onSubmit={saveProfile} className="card p-6 md:p-8">
                 <label className="block">
@@ -180,9 +200,12 @@ export default function Profil() {
               {message && <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">{message}</div>}
               {error && <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">{error}</div>}
 
-              <button type="button" onClick={handleSignOut} className="btn-outline">
-                <LogOut size={16} /> Se déconnecter
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <Link to="/" className="btn-primary"><House size={16} /> Retour à l’accueil</Link>
+                <button type="button" onClick={handleSignOut} className="btn-outline">
+                  <LogOut size={16} /> Se déconnecter
+                </button>
+              </div>
             </div>
           )}
         </div>
