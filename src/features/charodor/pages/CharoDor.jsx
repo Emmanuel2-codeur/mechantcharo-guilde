@@ -18,15 +18,15 @@ function PastSeasonCard({ season, titles }) {
   return (
     <article className="self-start overflow-hidden rounded-[22px] border border-ink bg-ink text-white">
       <button type="button" aria-expanded={open} onClick={() => setOpen((o) => !o)}
-        className="block w-full p-5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-charo-orange">
+        className="block w-full p-5 text-left text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-charo-orange">
         <span className="flex items-center justify-between gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-charo-gradient"><Crown size={17} /></span>
           <span className="truncate rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold">{season.name}</span>
         </span>
         <span className="mt-4 block text-[10px] font-bold uppercase tracking-[0.14em] text-charo-orange">Meilleur joueur de la saison</span>
-        <span className="mt-1 block break-words font-display text-2xl leading-tight">{grand?.guild_members?.pseudo || 'Non attribué'}</span>
+        <span className="mt-1 block break-words font-display text-2xl leading-tight text-white">{grand?.guild_members?.pseudo || 'Non attribué'}</span>
         {others.length > 0 && (
-          <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white/70">
+          <span className="mt-4 flex items-center gap-1.5 border-t border-white/10 pt-3 text-xs font-bold text-white/70">
             {open ? 'Masquer les autres gagnants' : `Voir les autres gagnants (${others.length})`}
             <ChevronDown size={14} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
           </span>
