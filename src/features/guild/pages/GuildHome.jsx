@@ -9,6 +9,8 @@ import { useTournamentStatus } from '@/features/tournament/useTournamentStatus'
 import { useGuildHonor } from '@/features/guild/useGuildHonor'
 import { useAccess } from '@/features/auth/useAccess'
 import SocialLinks from '@/features/guild/components/SocialLinks'
+import HomeWinners from '@/features/guild/components/HomeWinners'
+import { useCharoDor } from '@/features/charodor/useCharoDor'
 import { useSupabaseQuery } from '@/shared/hooks/useSupabaseQuery'
 import { levelProgress, kindLabel, fmtDateTime } from '@/features/guild/guild'
 import { gsap, prefersReducedMotion } from '@/shared/lib/gsap'
@@ -29,7 +31,11 @@ export default function GuildHome() {
   const TournamentCard = isMember ? Link : 'div'
   // Le badge « 1 · TOGO » s'affiche tant que la guilde est n°1 au Togo (ou si le classement n'est pas encore saisi).
   const showRankBadge = !rank || (rank.rank === 1 && rank.scope === 'Togo')
-  const champion = useSupabaseQuery(() => supabase.from('charo_dor_records').select('value, season, guild_members(pseudo), charo_dor_titles!inner(code)').eq('is_current', true).eq('charo_dor_titles.code', 'saison').limit(1), []).data?.[0]
+  // Charo d'Or : le grand vainqueur de la dernière saison (reste affiché après la clôture de la saison)
+  const charo = useCharoDor()
+  const charoSeason = charo.groups.find((g) => g.key === charo.defaultKey)
+  const grandTitleId = charo.titles.find((t) => t.code === 'saison')?.id
+  const champion = charoSeason?.records.find((r) => r.title_id === grandTitleId)
   const [announcements, setAnnouncements] = useState([])
   const [memberCount, setMemberCount] = useState(null)
   const [nextEvent, setNextEvent] = useState(null)
@@ -153,6 +159,7 @@ export default function GuildHome() {
               {!isLoggedIn && <Link to="/rejoindre" className="gh-btn gh-btn-dark" data-magnetic>Rejoindre la guilde <ArrowUpRight size={18} /></Link>}
               {isLoggedIn && !isMember && <Link to="/profil" className="gh-btn gh-btn-dark" data-magnetic>Ma candidature <ArrowUpRight size={18} /></Link>}
               <Link to="/tournois" className="gh-btn gh-btn-ghost" data-magnetic>Voir les tournois</Link>
+              <HomeWinners />
             </div>
 
             <div className="gh-socials gh-fade">
@@ -241,10 +248,10 @@ export default function GuildHome() {
         <section className="gh-section" style={{ paddingBottom: 0 }}>
           <div className="gh-wrap">
             <Link to="/charo-dor" className="gh-card gh-card-dark" data-reveal style={{ minHeight: 0, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' }}>
-              <div>
+              <div style={{ minWidth: 0 }}>
                 <span className="gh-label">Charo d’Or · Meilleur joueur de la saison</span>
-                <h3 style={{ marginBottom: 0 }}>{champion.guild_members?.pseudo}</h3>
-                {champion.season && <p style={{ marginTop: '.4rem' }}>{champion.season}</p>}
+                <h3 style={{ marginBottom: 0, overflowWrap: 'anywhere' }}>{champion.guild_members?.pseudo}</h3>
+                {charoSeason?.name && <p style={{ marginTop: '.4rem' }}>{charoSeason.name}</p>}
               </div>
               <span className="gh-more" style={{ marginLeft: 'auto' }}>Voir tous les titres <ArrowRight size={16} /></span>
             </Link>

@@ -3,8 +3,11 @@ import { ArrowRight, Medal, RefreshCw, Trophy } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/shared/lib/supabaseClient'
 import { PAGE_LINKS } from '@/app/config'
+import { useCharoDor } from '@/features/charodor/useCharoDor'
+import CharoDorBadge from '@/features/charodor/CharoDorBadge'
 
 export default function Classement() {
+  const { winners } = useCharoDor()
   const [players, setPlayers] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -280,8 +283,9 @@ export default function Classement() {
                             )}
 
                             <div>
-                              <p className="font-bold">
+                              <p className="flex flex-wrap items-center gap-1.5 font-bold">
                                 {player.pseudo}
+                                <CharoDorBadge info={winners.get(`p:${(player.pseudo || '').toLowerCase()}`)} />
                               </p>
 
                               <p className="text-xs text-muted">

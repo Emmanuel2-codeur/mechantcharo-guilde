@@ -67,10 +67,10 @@ export default function GuildAdmin({ setMessage, setError }) {
 
   return (
     <div className="mb-14">
-      <div className="flex gap-2 mb-6">
+      <div className="match-filter-bar !mb-6 max-w-full">
         {SUBTABS.map(({ id, label, icon: Icon }) => (
           <button key={id} onClick={() => setSub(id)}
-            className={`flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-bold ${sub === id ? 'border-charo-orange text-charo-orange bg-charo-orange/5' : 'border-line text-muted bg-white'}`}>
+            className={`flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border px-4 py-2 text-sm font-bold ${sub === id ? 'border-charo-orange text-charo-orange bg-charo-orange/5' : 'border-line text-muted bg-white'}`}>
             <Icon size={15} /> {label}
             {id === 'candidatures' && pendingApps > 0 && <span className="min-w-5 h-5 px-1.5 rounded-full bg-charo-orange text-white text-[10px] flex items-center justify-center">{pendingApps}</span>}
           </button>
@@ -122,7 +122,7 @@ function Presences({ members, events, profile, run, setMessage, setError }) {
       </select>
       {eventId && (
         <>
-          <div className="flex gap-2 mb-4">
+          <div className="flex flex-wrap gap-2 mb-4">
             <button className="btn-outline !py-2 text-xs" onClick={() => setMarks(Object.fromEntries(active.map((m) => [m.id, marks[m.id] || 'present'])))}>Tout le monde présent</button>
             <button className="btn-primary !py-2 text-xs" onClick={save}>Enregistrer</button>
           </div>

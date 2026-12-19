@@ -13,6 +13,7 @@ export default function GroupTable({ name, players = [] }) {
         <span className="text-[11px] text-muted uppercase tracking-wide">Championnat</span>
       </div>
 
+      <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
           <tr className="text-muted text-xs uppercase tracking-wide">
@@ -39,6 +40,7 @@ export default function GroupTable({ name, players = [] }) {
           ))}
         </tbody>
       </table>
+      </div>
       <p className="text-[11px] text-muted mt-3">Top 2 qualifiables · 1er qualifié d'office</p>
     </div>
   )

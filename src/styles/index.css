@@ -37,6 +37,9 @@ tr.card-reveal { animation-name: card-reveal-in; }
   animation: shimmer-sweep 1.4s ease-in-out infinite;
 }
 
+html, body { max-width: 100%; overflow-x: clip; }
+img, video, svg, canvas { max-width: 100%; }
+
 body {
   @apply bg-white text-ink font-body antialiased;
   background-image: none;

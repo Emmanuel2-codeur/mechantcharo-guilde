@@ -8,6 +8,8 @@ import { useAuth } from '@/features/auth/AuthContext'
 import { useGuildHonor } from '@/features/guild/useGuildHonor'
 import { levelProgress, roleLabel } from '@/features/guild/guild'
 import { Page, PageHeader, Card, Tabs, EmptyState, QueryState } from '@/shared/ui'
+import { useCharoDor } from '@/features/charodor/useCharoDor'
+import CharoDorBadge from '@/features/charodor/CharoDorBadge'
 
 const TABS = [{ value: 'membres', label: 'Membres' }, { value: 'duos', label: 'Duos' }]
 
@@ -36,6 +38,7 @@ function GuildHonorCard({ honor }) {
 function MembersBoard() {
   const [mode, setMode] = useState('season')
   const scores = useSupabaseQuery(() => supabase.rpc('member_honor'), [])
+  const { winners } = useCharoDor()
   const key = mode === 'season' ? 'season_points' : 'total_points'
   const month = new Date().toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 
@@ -52,7 +55,7 @@ function MembersBoard() {
               <div key={m.member_id} className="flex items-center justify-between px-5 py-3">
                 <div className="flex items-center gap-4">
                   <span className="w-7 text-center font-display text-xl text-charo-orange">{i + 1}</span>
-                  <div><p className="font-semibold">{m.pseudo}</p><p className="text-xs text-muted">{roleLabel(m.guild_role)}</p></div>
+                  <div className="min-w-0"><p className="flex flex-wrap items-center gap-1.5 font-semibold"><span className="break-words">{m.pseudo}</span><CharoDorBadge info={winners.get(m.member_id)} /></p><p className="text-xs text-muted">{roleLabel(m.guild_role)}</p></div>
                 </div>
                 <p className="font-display text-2xl">{m[key]}</p>
               </div>

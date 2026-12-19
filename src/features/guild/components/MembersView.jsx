@@ -2,6 +2,8 @@ import { supabase } from '@/shared/lib/supabaseClient'
 import { useSupabaseQuery } from '@/shared/hooks/useSupabaseQuery'
 import { useAccess } from '@/features/auth/useAccess'
 import { Avatar, Card, QueryState, EmptyState } from '@/shared/ui'
+import { useCharoDor } from '@/features/charodor/useCharoDor'
+import CharoDorBadge from '@/features/charodor/CharoDorBadge'
 import { GUILD_ROLES, ACTIVITY, roleLabel } from '@/features/guild/guild'
 
 const roleOrder = (r) => GUILD_ROLES.findIndex((x) => x.value === r)
@@ -11,6 +13,7 @@ export default function MembersView() {
   const { isMember } = useAccess()
   const members = useSupabaseQuery(() => supabase.from('guild_members').select('id, pseudo, guild_role, game_rank, avatar_url').eq('is_active', true), [])
   const activity = useSupabaseQuery(() => supabase.rpc('guild_member_activity', { p_days: 30 }), [], { enabled: isMember })
+  const { winners } = useCharoDor()
   const byMember = Object.fromEntries((activity.data || []).map((a) => [a.member_id, a]))
 
   return (
@@ -23,7 +26,7 @@ export default function MembersView() {
               <Card key={m.id} to={`/membre/${m.id}`} data-reveal className="flex items-center gap-4">
                 <Avatar src={m.avatar_url} name={m.pseudo} size="md" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-lg font-bold">{m.pseudo}</p>
+                  <p className="flex min-w-0 items-center gap-2 text-lg font-bold"><span className="truncate">{m.pseudo}</span><CharoDorBadge info={winners.get(m.id)} /></p>
                   <p className="truncate text-sm text-muted">{roleLabel(m.guild_role)}{m.game_rank ? ` · ${m.game_rank}` : ''}</p>
                 </div>
                 {act && (

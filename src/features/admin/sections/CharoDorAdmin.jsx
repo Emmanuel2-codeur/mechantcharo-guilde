@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Crown, Eraser } from 'lucide-react'
+import { Archive, Crown, Eraser } from 'lucide-react'
 import { supabase } from '@/shared/lib/supabaseClient'
 import { useSupabaseQuery } from '@/shared/hooks/useSupabaseQuery'
 import { titleIcon } from '@/features/charodor/titles'
@@ -8,7 +8,9 @@ import { titleIcon } from '@/features/charodor/titles'
 export default function CharoDorAdmin({ members, run, setError }) {
   const titles = useSupabaseQuery(() => supabase.from('charo_dor_titles').select('*').order('sort_order'), [])
   const records = useSupabaseQuery(() => supabase.from('charo_dor_records').select('id, title_id, member_id, value, season, note').eq('is_current', true), [])
+  const seasons = useSupabaseQuery(() => supabase.from('charo_dor_seasons').select('id, name, closed_at').order('closed_at', { ascending: false }), [])
   const [forms, setForms] = useState({})
+  const [seasonName, setSeasonName] = useState('')
   const active = members.filter((m) => m.is_active)
 
   useEffect(() => {
@@ -18,7 +20,15 @@ export default function CharoDorAdmin({ members, run, setError }) {
   const cur = (titleId) => (records.data || []).find((r) => r.title_id === titleId)
   const form = (t) => forms[t.id] ?? { member_id: cur(t.id)?.member_id || '', value: cur(t.id)?.value || '', season: cur(t.id)?.season || '', note: cur(t.id)?.note || '' }
   const set = (t, patch) => setForms({ ...forms, [t.id]: { ...form(t), ...patch } })
-  const refresh = () => { setForms({}); records.refetch() }
+  const refresh = () => { setForms({}); records.refetch(); seasons.refetch() }
+
+  const grandSeason = (records.data || []).find((r) => r.title_id === (titles.data || []).find((t) => t.code === 'saison')?.id)?.season || ''
+  const closeSeason = async () => {
+    const name = (seasonName || grandSeason).trim()
+    if (!name) { setError('Donne un nom à la saison (ex. juil.–sept. 2026).'); return }
+    if (!window.confirm(`Clôturer la saison « ${name} » ?\nTous les gagnants actuels seront archivés et les titres redeviendront vacants pour les nominations suivantes.`)) return
+    if (await run(supabase.rpc('close_charo_dor_season', { p_name: name }), `Saison « ${name} » clôturée : gagnants archivés, titres libérés.`)) { setSeasonName(''); refresh() }
+  }
 
   const save = async (t) => {
     const f = form(t)
@@ -33,7 +43,20 @@ export default function CharoDorAdmin({ members, run, setError }) {
 
   return (
     <div>
-      <p className="mb-5 text-sm text-muted">Choisis le joueur qui détient chaque titre. L’ancien détenteur est conservé dans l’historique public.</p>
+      <div className="card mb-6 p-5">
+        <div className="mb-3 flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-charo-orange/10 text-charo-orange"><Archive size={18} /></span>
+          <div className="min-w-0">
+            <p className="font-bold leading-tight">Clôturer la saison</p>
+            <p className="text-xs text-muted">{(seasons.data || []).length} saison(s) archivée(s). Les gagnants actuels sont figés et les titres se libèrent pour la saison suivante.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <input className="input min-w-0 flex-1 basis-56" maxLength={60} placeholder={grandSeason || 'Nom de la saison (ex. juil.–sept. 2026)'} value={seasonName} onChange={(e) => setSeasonName(e.target.value)} />
+          <button className="btn-primary !py-2 text-xs" onClick={closeSeason} disabled={!(records.data || []).length}><Archive size={14} /> Clôturer la saison</button>
+        </div>
+      </div>
+      <p className="mb-5 text-sm text-muted">Choisis le joueur qui détient chaque titre pour la saison en cours. Une fois la saison clôturée, ses gagnants sont archivés sur la page publique.</p>
       <div className="grid gap-4 lg:grid-cols-2">
         {(titles.data || []).map((t) => {
           const Icon = titleIcon(t.code)
